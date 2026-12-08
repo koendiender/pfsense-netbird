@@ -28,6 +28,7 @@ jobs:
       # pfSense runs on FreeBSD 16-CURRENT and pkg refuses packages whose
       # ABI doesn't match ("wrong architecture: FreeBSD:15:* instead of ...").
       PKG_ABI: FreeBSD:16:${{ matrix.repo_arch }}
+      PKG_OSVERSION: "1600000"
 
     steps:
       - name: Checkout
@@ -43,7 +44,7 @@ jobs:
           # FreeBSD 16 has no release image yet, so build on 15 and stamp the
           # packages with the ABI of the pfSense target (see PKG_ABI above).
           release: "15.0"
-          envs: PKG_ABI
+          envs: PKG_ABI PKG_OSVERSION
 
           prepare: |
             pkg install -y git go126 ca_root_nss
@@ -57,13 +58,15 @@ jobs:
             cd netbird
             make makesum
             make install BATCH=yes DISABLE_VULNERABILITIES=yes
-            # Only set ABI while packaging: pkg then writes the pfSense ABI into
-            # the package manifest (OSVERSION is derived from it).
-            ABI="$PKG_ABI" make package BATCH=yes DISABLE_VULNERABILITIES=yes
+            # Only override ABI/OSVERSION while packaging, so pkg writes the
+            # pfSense ABI into the package. OSVERSION must be given on the make
+            # command line: the ports framework exports the build host's
+            # OSVERSION to pkg, which would otherwise win over ABI.
+            ABI="$PKG_ABI" make package OSVERSION="$PKG_OSVERSION" BATCH=yes DISABLE_VULNERABILITIES=yes
 
             cd ../pfSense-pkg-NetBird
             make BATCH=yes DISABLE_VULNERABILITIES=yes
-            ABI="$PKG_ABI" make package BATCH=yes DISABLE_VULNERABILITIES=yes
+            ABI="$PKG_ABI" make package OSVERSION="$PKG_OSVERSION" BATCH=yes DISABLE_VULNERABILITIES=yes
 
             # Fail the build if a package does not carry the expected ABI
             for f in ../netbird/work/pkg/*.pkg work/pkg/*.pkg; do
