@@ -21,8 +21,8 @@ jobs:
         include:
         -  arch: x86_64
            repo_arch: amd64
-        -  arch: aarch64
-           repo_arch: aarch64
+        # -  arch: aarch64
+        #    repo_arch: aarch64
 
     steps:
       - name: Checkout
