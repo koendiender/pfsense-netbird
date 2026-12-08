@@ -35,7 +35,7 @@ jobs:
           usesh: true
           copyback: true
           arch: ${{ matrix.arch }}
-          release: "15.0"
+          release: "16.0"
 
           prepare: |
             pkg install -y git go126 ca_root_nss
